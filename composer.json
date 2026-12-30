@@ -54,6 +54,9 @@
             "Wunderio\\GrumPHP\\": "src/"
         }
     },
+    "autoload-dev": {
+        "classmap": ["tests/Fixtures/"]
+    },
     "require-dev": {
         "phpunit/phpunit": "^10.5"
     },

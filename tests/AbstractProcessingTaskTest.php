@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 use GrumPHP\Formatter\ProcessFormatterInterface;
 use GrumPHP\Process\ProcessBuilder;
-use GrumPHP\Runner\TaskResultInterface;
 use GrumPHP\Task\Context\ContextInterface;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;
@@ -76,19 +75,5 @@ final class AbstractProcessingTaskTest extends TestCase {
     $result = $stub->getTaskResult($process, $this->createMock(ContextInterface::class));
     $this->assertTrue($result->isPassed());
   }
-
-}
-
-/**
- * Class CustomTestTask.
- *
- * Extender class for test cases.
- */
-class CustomTestTask extends AbstractProcessingTask {
-
-  /**
-   * {@inheritdoc}
-   */
-  public function run(ContextInterface $context): TaskResultInterface {}
 
 }

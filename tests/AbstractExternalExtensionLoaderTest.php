@@ -8,7 +8,6 @@
 declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
-use Wunderio\GrumPHP\Task\AbstractExternalExtensionLoader;
 
 /**
  * Class AbstractExternalExtensionLoaderTest.
@@ -31,10 +30,3 @@ final class AbstractExternalExtensionLoaderTest extends TestCase {
   }
 
 }
-
-/**
- * Class CustomExtensionLoader.
- *
- * Extender class for test cases.
- */
-class CustomTestExtensionLoader extends AbstractExternalExtensionLoader {}
