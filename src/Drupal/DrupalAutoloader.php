@@ -81,23 +81,31 @@ class DrupalAutoloader extends DrupalAutoloaderBase {
     $this->registerIncludeModuleFiles();
     $this->registerIncludeThemeFiles();
 
-    if (class_exists(Drush::class)) {
-      $reflect = new \ReflectionClass(Drush::class);
-      if ($reflect->getFileName() !== FALSE) {
-        $levels = 2;
-        if (Drush::getMajorVersion() < 9) {
-          $levels = 3;
-        }
-        $drushDir = dirname($reflect->getFileName(), $levels);
-        /** @var \SplFileInfo $file */
-        foreach (Finder::create()->files()->name('*.inc')->in($drushDir . '/includes') as $file) {
-          // phpcs:ignore PHPCS_SecurityAudit.Misc.IncludeMismatch.ErrMiscIncludeMismatchNoExt
-          require_once $file->getPathname();
-        }
-      }
-    }
-
+    $this->registerIncludeDrushFiles();
     $this->registerIncludeServicesFromYamls();
+  }
+
+  /**
+   * Helper for register() method to include Drush files.
+   */
+  private function registerIncludeDrushFiles() {
+    if (!class_exists(Drush::class)) {
+      return;
+    }
+    $reflect = new \ReflectionClass(Drush::class);
+    if ($reflect->getFileName() === FALSE) {
+      return;
+    }
+    $levels = 2;
+    if (Drush::getMajorVersion() < 9) {
+      $levels = 3;
+    }
+    $drushDir = dirname($reflect->getFileName(), $levels);
+    /** @var \SplFileInfo $file */
+    foreach (Finder::create()->files()->name('*.inc')->in($drushDir . '/includes') as $file) {
+      // phpcs:ignore PHPCS_SecurityAudit.Misc.IncludeMismatch.ErrMiscIncludeMismatchNoExt
+      require_once $file->getPathname();
+    }
   }
 
   /**
@@ -178,16 +186,7 @@ class DrupalAutoloader extends DrupalAutoloaderBase {
         // array_walk_recursive into the arguments
         // and thinking these are real services for PHPStan's container.
         if (isset($serviceDefinition['arguments']) && is_array($serviceDefinition['arguments'])) {
-          // phpcs:ignore PHPCS_SecurityAudit.BadFunctions.CallbackFunctions.WarnCallbackFunctions
-          array_walk($serviceDefinition['arguments'], function (&$argument) : void {
-            if (is_array($argument) || !is_string($argument)) {
-              // @todo fix for @http_kernel.controller.argument_metadata_factory
-              $argument = '';
-            }
-            else {
-              $argument = str_replace('@', '', $argument);
-            }
-          });
+          $serviceDefinition['arguments'] = $this->sanitizeServiceArguments($serviceDefinition['arguments']);
         }
         // @todo sanitize "calls" and "configurator" and "factory"
         /*
@@ -202,6 +201,23 @@ class DrupalAutoloader extends DrupalAutoloaderBase {
         $this->serviceMap[$serviceId] = $serviceDefinition;
       }
     }
+  }
+
+  /**
+   * Helper for registerIncludeServicesFromYamls() to sanitize arguments.
+   *
+   * @param array $arguments
+   *   Service definition arguments.
+   *
+   * @return array
+   *   Arguments with service references stripped of "@", non-strings emptied.
+   */
+  private function sanitizeServiceArguments(array $arguments): array {
+    // phpcs:ignore PHPCS_SecurityAudit.BadFunctions.CallbackFunctions.WarnCallbackFunctions
+    return array_map(static function ($argument): string {
+      // @todo fix for @http_kernel.controller.argument_metadata_factory
+      return is_string($argument) ? str_replace('@', '', $argument) : '';
+    }, $arguments);
   }
 
 }
