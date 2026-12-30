@@ -25,7 +25,7 @@ class WunderInlineCommentSniff extends InlineCommentSniff implements Sniff {
     // not allowed.
     if ($tokens[$stackPtr]['code'] === T_DOC_COMMENT_OPEN_TAG) {
       $nextToken = $phpcsFile->findNext(
-        Tokens::$emptyTokens,
+        Tokens::EMPTY_TOKENS,
         ($stackPtr + 1),
         NULL,
         TRUE
@@ -45,7 +45,6 @@ class WunderInlineCommentSniff extends InlineCommentSniff implements Sniff {
         T_STATIC,
         T_ABSTRACT,
         T_CONST,
-        T_PROPERTY,
         T_INCLUDE,
         T_INCLUDE_ONCE,
         T_REQUIRE,
@@ -62,26 +61,8 @@ class WunderInlineCommentSniff extends InlineCommentSniff implements Sniff {
         return;
       }
 
-      if ($phpcsFile->tokenizerType === 'JS') {
-        // We allow block comments if a function or object
-        // is being assigned to a variable.
-        $ignore    = Tokens::$emptyTokens;
-        $ignore[]  = T_EQUAL;
-        $ignore[]  = T_STRING;
-        $ignore[]  = T_OBJECT_OPERATOR;
-        $nextToken = $phpcsFile->findNext($ignore, ($nextToken + 1), NULL, TRUE);
-        if ($tokens[$nextToken]['code'] === T_FUNCTION
-          || $tokens[$nextToken]['code'] === T_CLOSURE
-          || $tokens[$nextToken]['code'] === T_OBJECT
-          || $tokens[$nextToken]['code'] === T_PROTOTYPE
-        ) {
-          // phpcs:ignore Drupal.Commenting.FunctionComment.InvalidReturnNotVoid
-          return;
-        }
-      }
-
       $prevToken = $phpcsFile->findPrevious(
-        Tokens::$emptyTokens,
+        Tokens::EMPTY_TOKENS,
         ($stackPtr - 1),
         NULL,
         TRUE
@@ -92,8 +73,7 @@ class WunderInlineCommentSniff extends InlineCommentSniff implements Sniff {
         return;
       }
 
-      // Inline doc blocks are allowed in JSDoc.
-      if ($tokens[$stackPtr]['content'] === '/**' && $phpcsFile->tokenizerType !== 'JS') {
+      if ($tokens[$stackPtr]['content'] === '/**') {
         // The only exception to inline doc blocks is the /** @var */
         // declaration. Allow that in any form.
         $varTag = $phpcsFile->findNext([T_DOC_COMMENT_TAG], ($stackPtr + 1), $tokens[$stackPtr]['comment_closer'], FALSE, '@var');
