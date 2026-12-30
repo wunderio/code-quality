@@ -165,17 +165,3 @@ final class AbstractLintTaskTest extends TestCase {
   }
 
 }
-
-/**
- * Class CustomLintTestTask.
- *
- * Extender class for test cases.
- */
-class CustomLintTestTask extends AbstractLintTask {
-
-  /**
-   * {@inheritdoc}
-   */
-  public function configureLint(LinterInterface $linter): void {}
-
-}
